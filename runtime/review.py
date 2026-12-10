@@ -7,9 +7,9 @@ cavaliere, poi una per Brancaleone, e rende la sentenza.
 Solo libreria standard. `claude` si prende dal PATH, con il login di chi lo lancia.
 
 Uso:
-    brancaleone --code path/to/file.go
-    brancaleone --diff path/to/file.diff --format markdown
-    git diff | brancaleone --stdin --format json
+    brancaleone main.go
+    brancaleone lisp/sum.el test/sum-test.el
+    git diff main | brancaleone --format markdown
 """
 
 import argparse
@@ -307,10 +307,8 @@ def render_json(results: dict, sentenza: dict, source: str) -> str:
 def main():
     parser = argparse.ArgumentParser(prog="brancaleone",
                                      description="code review per mano della masnada")
-    src = parser.add_mutually_exclusive_group(required=True)
-    src.add_argument("--code", help="file sorgente da giudicare")
-    src.add_argument("--diff", help="file diff da giudicare")
-    src.add_argument("--stdin", action="store_true", help="leggi il codice da stdin")
+    parser.add_argument("files", nargs="*", metavar="FILE",
+                        help="sorgenti o diff da giudicare; senza, si legge lo stdin")
     parser.add_argument("--format", choices=["pergamena", "markdown", "json"], default="pergamena")
     parser.add_argument("--output", help="scrivi su file invece che su stdout")
     parser.add_argument("--model", help="modello per claude (default: quello di claude)")
@@ -318,8 +316,16 @@ def main():
     parser.add_argument("--quiet", action="store_true", help="niente progresso su stderr")
     args = parser.parse_args()
 
-    source = "<stdin>" if args.stdin else (args.code or args.diff)
-    code = sys.stdin.read() if args.stdin else Path(source).read_text(encoding="utf-8")
+    if args.files:
+        source = ", ".join(args.files)
+        texts = [Path(f).read_text(encoding="utf-8") for f in args.files]
+        # Più pergamene: ciascuna col suo nome, ché Pecoro veda il codice accanto ai suoi test.
+        code = texts[0] if len(texts) == 1 else "\n\n".join(
+            f"=== {name} ===\n{text}" for name, text in zip(args.files, texts))
+    elif sys.stdin.isatty():
+        parser.error("niuna pergamena: dammi dei file, o porgimi il codice dallo stdin")
+    else:
+        source, code = "<stdin>", sys.stdin.read()
     if not code.strip():
         sys.exit("Nessun codice da giudicare.")
 
