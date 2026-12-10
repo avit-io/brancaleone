@@ -89,7 +89,7 @@ brancaleone main.go --model sonnet
 | `FILE…`           | Pergamene da giudicare, sorgenti o diff; sanza, si pesca dallo stdin |
 | `--format FMT`    | `pergamena` (costumanza), `markdown`, `json` |
 | `--output FILE`   | Verga su file invece che su stdout |
-| `--model NOME`    | Modello per `claude` (costumanza: quello di `claude`) |
+| `--model NOME`    | Modello per `claude` (costumanza: `claude-haiku-5-5`) |
 | `--no-color`      | Spegni li colori ANSI (giova in pergamena) |
 | `--quiet`         | Sopprime li lamenti di progresso |
 
