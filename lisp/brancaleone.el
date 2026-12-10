@@ -54,20 +54,29 @@ enough.")
 from the worst to the lightest.")
 
 (defconst brancaleone-tiers
-  '((critici red "✠" "🔴") (gravi yellow "†" "🟠") (veniali green "·" "🟢"))
+  '((critici cinabro "✠" "🔴") (gravi ocra-bruciata "†" "🟠")
+    (veniali terraverde "·" "🟢"))
   "The three weights, by position in a knight's :severities.
 Each is (NAME COLOUR SYMBOL DOT).")
 
 (defconst brancaleone-verdicts
-  '(("APPROVO_CON_RISERVA" "⚖" green)
-    ("SOSPENDO_IL_GIUDIZIO" "⏳" yellow)
-    ("RESPINGO_CON_SDEGNO" "⚔" red))
+  '(("APPROVO_CON_RISERVA" "⚖" terraverde)
+    ("SOSPENDO_IL_GIUDIZIO" "⏳" ocra-bruciata)
+    ("RESPINGO_CON_SDEGNO" "⚔" cinabro))
   "The verdicts of Brancaleone, each (NAME SYMBOL COLOUR).")
 
 (defconst brancaleone-ansi
-  '((red . "\e[31m") (yellow . "\e[33m") (green . "\e[32m") (cyan . "\e[36m")
-    (bold . "\e[1m") (dim . "\e[2m"))
-  "The colours of the terminal.")
+  '((ocra . "\e[1;38;2;214;184;102m")         ; #d6b866, bold: what is proclaimed
+    (ocra-terra . "\e[38;2;140;107;39m")      ; #8c6b27: frames and rules
+    (cinabro . "\e[38;2;238;143;120m")        ; #ee8f78
+    (ocra-bruciata . "\e[38;2;224;189;106m")  ; #e0bd6a
+    (terraverde . "\e[38;2;169;197;146m")     ; #a9c592
+    (muted . "\e[38;2;181;165;126m")          ; #b5a57e: voices and farewells
+    (apply . "\e[38;2;159;180;194m")          ; #9fb4c2: the remedy, what is to be done
+    (bold . "\e[1m"))
+  "The colours of the terminal: the pigments of Ocra, in true colour.
+ponytail: the dark theme only.  On a light ground ochre does not read, and
+there is --no-color; a second table when someone asks for it.")
 
 ;;;; Schemas: `claude --json-schema' imposes them, so there is no JSON to clean by hand
 
@@ -216,19 +225,20 @@ With COLOUR non-nil, in the colours of the terminal."
                       (concat (alist-get name brancaleone-ansi) text "\e[0m")
                     text)))
          (box (lambda (&rest lines)
-                (list (funcall paint (concat "╔" (make-string (- width 2) ?═) "╗") 'bold)
+                (list (funcall paint (concat "┌" (make-string (- width 2) ?┄) "┐") 'ocra-terra)
                       (seq-map (pcase-lambda (`(,text . ,name))
-                                 (concat (funcall paint "║" 'bold)
+                                 (concat (funcall paint "┆" 'ocra-terra)
                                          (funcall paint (brancaleone--centre text (- width 2)) name)
-                                         (funcall paint "║" 'bold)))
+                                         (funcall paint "┆" 'ocra-terra)))
                                lines)
-                      (funcall paint (concat "╚" (make-string (- width 2) ?═) "╝") 'bold))))
+                      (funcall paint (concat "└" (make-string (- width 2) ?┄) "┘") 'ocra-terra))))
          (hung (lambda (text name)
                  ;; A wrapped text hanging from └, in the colour NAME.
                  (and text
                       (seq-map-indexed
                        (lambda (line index)
-                         (funcall paint (concat (if (= index 0) "    └ " "      ") line) name))
+                         (concat (funcall paint (if (= index 0) "    └ " "      ") 'ocra-terra)
+                                 (funcall paint line name)))
                        (brancaleone--wrap text (- width 8))))))
          (paragraph (lambda (label text &optional name)
                       (and text (not (string-empty-p text))
@@ -241,8 +251,8 @@ With COLOUR non-nil, in the colours of the terminal."
          (how (or (alist-get verdict brancaleone-verdicts nil nil #'equal) '("?" nil))))
     (brancaleone--text
      (list
-      (funcall box '("") '("⚜  EDICTO DELLA MASNADA DI BRANCALEONE  ⚜")
-               '("\"Branca, branca, branca!  Leon, leon, leon!\"" . dim) '(""))
+      (funcall box '("") '("⚜  EDICTO DELLA MASNADA DI BRANCALEONE  ⚜" . ocra)
+               '("\"Branca, branca, branca!  Leon, leon, leon!\"" . muted) '(""))
       ""
       "  📜 Codice giudicato :"
       (seq-map (lambda (line) (concat "     " (funcall paint line 'bold)))
@@ -257,10 +267,10 @@ With COLOUR non-nil, in the colours of the terminal."
          (pcase-let ((report (alist-get name results))
                      (`(,voice ,issue ,fix) (plist-get agent :fields)))
            (list
-            (funcall paint (funcall rule ?─) 'dim)
-            (concat "  " (funcall paint (plist-get agent :head) 'bold)
-                    "  ·  " (funcall paint (plist-get agent :role) 'dim))
-            (funcall paint (funcall rule ?─) 'dim)
+            (funcall paint (funcall rule ?┄) 'ocra-terra)
+            (concat "  " (funcall paint (plist-get agent :head) 'ocra)
+                    "  ·  " (funcall paint (plist-get agent :role) 'muted))
+            (funcall paint (funcall rule ?┄) 'ocra-terra)
             ""
             (seq-map
              (lambda (finding)
@@ -270,22 +280,22 @@ With COLOUR non-nil, in the colours of the terminal."
                   (concat "  " (funcall paint symbol tint)
                           " " (funcall paint (alist-get 'severity finding) tint)
                           "  " (funcall paint (alist-get 'target finding) 'bold))
-                  (seq-map (lambda (line) (concat "    " (funcall paint line 'dim)))
+                  (seq-map (lambda (line) (concat "    " (funcall paint line 'muted)))
                            (brancaleone--wrap (format "\"%s\"" (alist-get voice finding))
                                               (- width 6)))
                   (funcall hung (alist-get issue finding) nil)
-                  (funcall hung (concat "Rimedio: " (alist-get fix finding)) 'cyan)
+                  (funcall hung (concat "Rimedio: " (alist-get fix finding)) 'apply)
                   "")))
              (alist-get 'findings report))
             (let ((farewell (alist-get 'congedo report)))
               (and farewell (not (string-empty-p farewell))
-                   (list (seq-map (lambda (line) (concat "  " (funcall paint line 'dim)))
+                   (list (seq-map (lambda (line) (concat "  " (funcall paint line 'muted)))
                                   (brancaleone--wrap (format "\"%s\"" farewell) (- width 4)))
                          ""))))))
        brancaleone-agents)
-      (funcall paint (funcall rule ?═) 'bold)
-      (concat "  " (funcall paint "🏰  SENTENZA DI BRANCALEONE DA NORCIA" 'bold))
-      (funcall paint (funcall rule ?═) 'bold)
+      (funcall paint (funcall rule ?┅) 'ocra-terra)
+      (concat "  " (funcall paint "🏰  SENTENZA DI BRANCALEONE DA NORCIA" 'ocra))
+      (funcall paint (funcall rule ?┅) 'ocra-terra)
       ""
       (concat "  " (funcall paint (concat (nth 0 how) "  VERDETTO: " verdict) (nth 1 how)))
       ""
@@ -293,7 +303,7 @@ With COLOUR non-nil, in the colours of the terminal."
       (funcall paragraph "📋 Sintesi:" (alist-get 'sintesi sentence))
       (funcall paragraph "⚖  Sentenza:" (alist-get 'sentenza sentence) 'bold)
       (funcall paragraph "⚔  Ordine alla masnada:" (alist-get 'ordine_alla_masnada sentence))
-      (funcall box '("Branca, branca, branca!" . dim) '("Leon,   leon,   leon!" . dim))))))
+      (funcall box '("Branca, branca, branca!" . muted) '("Leon,   leon,   leon!" . muted))))))
 
 (defun brancaleone-render-markdown (results sentence source date)
   "The edict as Markdown, for a comment.

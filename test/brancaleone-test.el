@@ -69,7 +69,9 @@
         (should (string-search (plist-get (cdr agent) :head) text))))
     ;; No line of the scroll is wider than the scroll.
     (should (seq-every-p (lambda (line) (<= (string-width line) 70)) (split-string plain "\n")))
-    (should (string-search "\e[31m" (brancaleone-render-pergamena results sentence "main.go" "d" t)))
+    (should (string-search "┌┄" plain))
+    (should (string-search (alist-get (quote cinabro) brancaleone-ansi)
+                           (brancaleone-render-pergamena results sentence "main.go" "d" t)))
     (should (equal (alist-get 'critici
                               (alist-get 'summary
                                          (json-parse-string
