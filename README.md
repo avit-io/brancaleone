@@ -1,0 +1,190 @@
+# 🏰 brancaleone
+
+> *"Io son Brancaleone da Norcia — e codesto codice... me fa schifo."*
+
+Masnada multi-agente per giudicare le pergamene del codice, levata in nome
+et somiglianza della compagnia errante di Mario Monicelli. Goliardica nello
+spirito, seria nella fattura.
+
+## Della masnada (architettura)
+
+```
+Brancaleone (duce et orchestratore)
+├── Teofilatto dei Leonzi   → sicurezza    (vede tradimenti ovunque)
+├── Abate Zenone            → dipendenze   (ogni import è un'eresia)
+├── Pecoro                  → testing      (traumatizzato dai bachi)
+└── Matelda                 → stile        (disprezzo aristocratico per lo mediocre)
+```
+
+Ogni cavaliere est **agente parametrico**: medesimo runtime, `.md` diverso.
+Lo runtime legge li `.md` come system prompt et li porge a `claude -p`, lo Claude Code sanza interfaccia.
+A ciascuno son anco appesi lo `GLOSSARIO.md` et l'`ARALDICA.md`, ché niuno inventi arcaismi de
+suo capo — *poche fotte!*
+
+## Della pianta del feudo (struttura del repo)
+
+```
+brancaleone/
+├── README.md
+├── GLOSSARIO.md             # lo lessico, unico libro
+├── ARALDICA.md              # lo lignaggio delle lingue
+├── orchestrator/
+│   └── brancaleone.md       # duce della masnada
+├── agents/
+│   ├── teofilatto.md        # sicurezza
+│   ├── zenone.md            # dipendenze
+│   ├── pecoro.md            # testing
+│   └── matelda.md           # stile
+├── runtime/
+│   └── review.py            # motore parametrico
+├── tests/
+│   └── test_review.py       # la masnada sanza claude
+└── flake.nix
+```
+
+## Apparecchio (setup)
+
+Lo runtime non parla con niuna API di suo: chiama **`claude -p`**, lo Claude Code
+sanza interfaccia, una volta per cavaliere et una per lo duce. Serve dunque
+`claude` nello PATH, già autenticato; niuna chiave da esportare, niuna dipendenza
+oltre a Python.
+
+```bash
+nix run github:avit-io/brancaleone -- --code path/to/main.go
+```
+
+Sanza Nix: `python3 runtime/review.py --code path/to/main.go` (Python 3.10 o più).
+
+## Costumanza d'uso
+
+```bash
+# Giudica una pergamena (editto medievale colorato in terminale — costumanza)
+brancaleone --code path/to/main.go
+
+# Giudica un diff et verga lo verdetto in markdown per commento di PR
+git diff main | brancaleone --stdin --format markdown --output verdetto.md
+
+# Frutto JSON per pipeline
+brancaleone --code main.go --format json --quiet
+
+# Altro modello (li nomi son quelli di claude: opus, sonnet, haiku…)
+brancaleone --code main.go --model sonnet
+```
+
+### Stendardi (flag)
+
+| Stendardo | Significato |
+|-----------|-------------|
+| `--code FILE`     | Cammino allo sorgente da giudicare |
+| `--diff FILE`     | Cammino a un diff da giudicare |
+| `--stdin`         | Pesca lo codice dallo stdin |
+| `--format FMT`    | `pergamena` (costumanza), `markdown`, `json` |
+| `--output FILE`   | Verga su file invece che su stdout |
+| `--model NOME`    | Modello per `claude` (costumanza: quello di `claude`) |
+| `--no-color`      | Spegni li colori ANSI (giova in pergamena) |
+| `--quiet`         | Sopprime li lamenti di progresso |
+
+## Dell'araldica, ovvero chi ha sangue et chi no
+
+La masnada est **schizzinosa**. Lo file [`ARALDICA.md`](ARALDICA.md), appeso a ogni
+prompt come lo glossario, dice quali lingue han sangue nobile: la casata delle
+parentesi (Lisp, Scheme, Racket, Clojure, Emacs Lisp…) et la casata delle
+dimostrazioni (Agda, Lean, Rocq con Iris, Idris…). Tutto lo resto est plebe.
+
+Allo codice plebeo toccano più doglianze, niuna venialità perdonata, et mai
+l'`APPROVO_CON_RISERVA`. Schizzinosi però, non bugiardi: ogni doglianza indica un
+difetto vero, et un rimedio che si può fare in quella lingua.
+
+Lo runtime est vergato in Python, lingua plebea. La masnada lo sa, et se ne dole.
+
+## Foggie dell'editto (formati di output)
+
+**📜 `pergamena`** — editto medievale in ASCII, colorato in terminale. Costumanza.
+Insegna araldica, simboli di gravezza (`✠` critico · `†` grave · `·` veniale), bordi unicode.
+
+**📋 `markdown`** — rapporto copiabile in commento PR. Tavola riepilogo +
+sezioni per cavaliere + sentenza in blockquote.
+
+**🔧 `json`** — frutto strutturato per pipeline. Reca `summary` (numeri),
+`subagents` (rapporti grezzi), `sentenza`.
+
+Esempio di pergamena:
+
+```
+╔══════════════════════════════════════════════════════════════════╗
+║       ⚜  EDICTO DELLA MASNADA DI BRANCALEONE  ⚜                  ║
+║         "Branca, branca, branca!  Leon, leon, leon!"             ║
+╚══════════════════════════════════════════════════════════════════╝
+
+  📜 Codice giudicato : server/server.go
+  🩸 Lignaggio        : PLEBEO
+  ⚖  Doglianze        : 1 critici · 4 gravi · 4 veniali
+
+  ⚔  TEOFILATTO DEI LEONZI  ·  custode della sicurezza
+  ✠ CRITICO  AllowAllOrigins: true (line 204)
+    "Mala fides! La porta è aperta come al mercato!"
+    └ CORS aperto: bricconi e ribaldi cavalcano a piacere.
+    └ Rimedio: whitelist esatta delle origini.
+    ...
+
+  🏰  SENTENZA DI BRANCALEONE DA NORCIA
+  ⚔  VERDETTO: RESPINGO_CON_SDEGNO
+  ⚖  "Sangue di Giuda! Or sì che la cosa s'è fatta seria!"
+```
+
+## Del glossario, ovvero lo libro unico
+
+Lo file [`GLOSSARIO.md`](GLOSSARIO.md) est l'**unico libro** del lessico
+brancaleonese: dizionario tratto dalli dialoghi di
+*L'armata Brancaleone* (1966) et *Brancaleone alle Crociate* (1970).
+Nove sezioni: lessico arcaico → moderno, forme verbali, articoli et pronomi,
+esclamazioni, insulti, frasi celebri, latino maccheronico, costrutti
+sintattici et — la più importante — la **§8 lessico per personaggio**, che
+disegna la firma stilistica di ciascun cavaliere.
+
+Lo runtime, per sua mano, appende `GLOSSARIO.md` allo system prompt di ogni
+cavaliere (vedi `load_prompt` in `runtime/review.py`). Li agenti hanno
+comandamento di **pescare** dallo glossario per ogni finding — mai inventare
+arcaismi de suo capo, *ché Brancaleone da Norcia non fece mai a mezzo con
+nessuno*.
+
+## Come opera lo runtime parametrico
+
+```python
+system = load_prompt(md_path)                # lo .md, con glossario et araldica appesi
+report = call_claude(system, code, schema)   # claude -p --system-prompt … --json-schema …
+```
+
+Li cavalieri non si parlano, dunque cavalcano insieme (un `claude -p` ciascuno, in
+parallelo); poi Brancaleone legge li quattro rapporti et sentenzia. Lo schema JSON
+di ogni risposta est imposto da `--json-schema`: niuno JSON da ripulire a mano.
+`claude` gira sanza strumenti et sanza le tue impostazioni: legge, giudica, tace.
+
+Li `.md` non sono lo cavaliere — sono lo **parametro** che ne disegna lo
+comportamento. Lo runtime est l'agente costruttore. Brancaleone est lo duce.
+La masnada est la masnada.
+
+## Accrescere la masnada
+
+Per arruolare nuovo cavaliere:
+1. Vergare `agents/nuovo-cavaliere.md` seguendo la fattura delli altri
+2. Aggiungerlo allo dict `AGENTS` in `runtime/review.py` (nomi delli campi et gravezze)
+3. Emendare lo prompt di Brancaleone, sì che lo citi per nome
+
+Lo `GLOSSARIO.md` lo accoglierà di suo conto — purché tu gli verghi una
+sotto-sezione di firma stilistica in §8, ché abbia voce sua propria.
+
+## Note al margine
+
+Codesto progetto est goliardico, ma l'architettura est seria.
+Lo medesimo pattern — runtime parametrico + `.md` come configurazione +
+glossario condiviso come single source of truth — pugna anco in produzione.
+Sostituisci Brancaleone con orchestratore serio, et have' tra le mani un
+vero sistema multi-agent.
+
+> *Branca, branca, branca! Leon, leon, leon!*
+
+---
+
+Omaggio goliardico a *L'armata Brancaleone* (1966) et *Brancaleone alle Crociate*
+(1970) di Mario Monicelli, scritti da Age & Scarpelli. Niuna affiliazione.
