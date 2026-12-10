@@ -35,10 +35,12 @@ brancaleone/
 │   ├── zenone.md            # dipendenze
 │   ├── pecoro.md            # testing
 │   └── matelda.md           # stile
-├── runtime/
-│   └── review.py            # motore parametrico
-├── tests/
-│   └── test_review.py       # la masnada sanza claude
+├── lisp/
+│   └── brancaleone.el       # motore parametrico, in Emacs Lisp
+├── bin/
+│   └── brancaleone          # lo comando: Emacs in batch su quel file
+├── test/
+│   └── brancaleone-test.el  # la masnada sanza claude
 └── flake.nix
 ```
 
@@ -47,7 +49,7 @@ brancaleone/
 Lo runtime non parla con niuna API di suo: chiama **`claude -p`**, lo Claude Code
 sanza interfaccia, una volta per cavaliere et una per lo duce. Serve dunque
 `claude` nello PATH, già autenticato; niuna chiave da esportare, niuna dipendenza
-oltre a Python.
+oltre a Emacs, ché lo motore est Emacs Lisp lanciato in batch.
 
 ```bash
 nix run github:avit-io/brancaleone -- path/to/main.go
@@ -61,7 +63,7 @@ inputs.brancaleone.url = "github:avit-io/brancaleone";
 # nixpkgs.overlays = [ brancaleone.overlays.default ];   poi: pkgs.brancaleone
 ```
 
-Sanza Nix: `python3 runtime/review.py path/to/main.go` (Python 3.10 o più).
+Sanza Nix: `bin/brancaleone path/to/main.go`, con Emacs 30.1 o più nello PATH.
 
 ## Costumanza d'uso
 
@@ -104,7 +106,9 @@ Allo codice plebeo toccano più doglianze, niuna venialità perdonata, et mai
 l'`APPROVO_CON_RISERVA`. Schizzinosi però, non bugiardi: ogni doglianza indica un
 difetto vero, et un rimedio che si può fare in quella lingua.
 
-Lo runtime est vergato in Python, lingua plebea. La masnada lo sa, et se ne dole.
+Lo runtime nacque in Python, lingua plebea, et la masnada se ne doleva. Ora est
+vergato in Emacs Lisp, della casata delle parentesi: chi giudica lo sangue altrui
+mostri prima lo suo.
 
 ## Foggie dell'editto (formati di output)
 
@@ -152,16 +156,16 @@ sintattici et — la più importante — la **§8 lessico per personaggio**, che
 disegna la firma stilistica di ciascun cavaliere.
 
 Lo runtime, per sua mano, appende `GLOSSARIO.md` allo system prompt di ogni
-cavaliere (vedi `load_prompt` in `runtime/review.py`). Li agenti hanno
+cavaliere (vedi `brancaleone--prompt` in `lisp/brancaleone.el`). Li agenti hanno
 comandamento di **pescare** dallo glossario per ogni finding — mai inventare
 arcaismi de suo capo, *ché Brancaleone da Norcia non fece mai a mezzo con
 nessuno*.
 
 ## Come opera lo runtime parametrico
 
-```python
-system = load_prompt(md_path)                # lo .md, con glossario et araldica appesi
-report = call_claude(system, code, schema)   # claude -p --system-prompt … --json-schema …
+```elisp
+(brancaleone--prompt "agents/pecoro.md")   ; lo .md, con glossario et araldica appesi
+(brancaleone-review code source ask)        ; ask: claude -p --system-prompt … --json-schema …
 ```
 
 Li cavalieri non si parlano, dunque cavalcano insieme (un `claude -p` ciascuno, in
@@ -177,7 +181,7 @@ La masnada est la masnada.
 
 Per arruolare nuovo cavaliere:
 1. Vergare `agents/nuovo-cavaliere.md` seguendo la fattura delli altri
-2. Aggiungerlo allo dict `AGENTS` in `runtime/review.py` (nomi delli campi et gravezze)
+2. Aggiungerlo alla tavola `brancaleone-agents` in `lisp/brancaleone.el` (nomi delli campi et gravezze)
 3. Emendare lo prompt di Brancaleone, sì che lo citi per nome
 
 Lo `GLOSSARIO.md` lo accoglierà di suo conto — purché tu gli verghi una

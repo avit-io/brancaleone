@@ -14,19 +14,24 @@
       # `claude` is not bundled: it is taken from PATH, with your own login.
       overlays.default = final: prev: {
         brancaleone = final.writeShellScriptBin "brancaleone" ''
-          exec ${final.python3}/bin/python3 ${self}/runtime/review.py "$@"
+          BRANCALEONE_EMACS=${final.emacs-nox}/bin/emacs exec ${self}/bin/brancaleone "$@"
         '';
       };
 
       packages.${system}.default = pkgs.brancaleone;
 
-      checks.${system}.test = pkgs.runCommand "brancaleone-test" { } ''
-        ${pkgs.python3}/bin/python3 ${self}/tests/test_review.py
-        ${pkgs.brancaleone}/bin/brancaleone --help > /dev/null
+      # No warning is let through, the band without claude, and the command answers.
+      checks.${system}.test = pkgs.runCommand "brancaleone-test" { nativeBuildInputs = [ pkgs.emacs-nox ]; } ''
+        export HOME=$TMPDIR
+        cp -r ${self}/. . && chmod -R u+w .
+        emacs --batch -Q -L lisp --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile lisp/brancaleone.el
+        rm -f lisp/*.elc
+        emacs --batch -Q -L lisp -l test/brancaleone-test.el -f ert-run-tests-batch-and-exit
+        ${pkgs.brancaleone}/bin/brancaleone --help | grep -q masnada
         touch $out
       '';
 
-      devShells.${system}.default = pkgs.mkShell { packages = [ pkgs.python3 ]; };
+      devShells.${system}.default = pkgs.mkShell { packages = [ pkgs.emacs-nox ]; };
 
       formatter.${system} = pkgs.nixpkgs-fmt;
     };
