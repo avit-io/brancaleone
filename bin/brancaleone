@@ -1,0 +1,11 @@
+#!/bin/sh
+# The band, as a command: Emacs in batch on lisp/brancaleone.el.
+# Emacs would take --help and --version for itself: each argument travels behind a "=".
+here=$(dirname "$(readlink -f "$0")")
+for argument; do
+  set -- "$@" "=$argument"
+  shift
+done
+[ -t 0 ] && export BRANCALEONE_STDIN_TTY=1
+[ -t 1 ] && export BRANCALEONE_STDOUT_TTY=1
+exec "${BRANCALEONE_EMACS:-emacs}" --batch -Q -l "$here/../lisp/brancaleone.el" -f brancaleone-main "$@"
