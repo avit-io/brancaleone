@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.svg" width="200" alt="Brancaleone: uno scudo ammaccato che porta una branca di leone, la zampa con gli artigli, su un pavimento a scacchi, e accanto una lancia storta col suo pennone, a puntini"></p>
+
 # 🏰 brancaleone
 
 > *"Io son Brancaleone da Norcia — e codesto codice... me fa schifo."*
@@ -41,6 +43,9 @@ brancaleone/
 │   └── brancaleone          # lo comando: Emacs in batch su quel file
 ├── test/
 │   └── brancaleone-test.el  # la masnada sanza claude
+├── tools/
+│   └── logo.el              # lo stemma, disegnato a puntini
+├── logo.svg
 └── flake.nix
 ```
 
@@ -112,8 +117,10 @@ mostri prima lo suo.
 
 ## Foggie dell'editto (formati di output)
 
-**📜 `pergamena`** — editto medievale in ASCII, colorato in terminale. Costumanza.
-Insegna araldica, simboli di gravezza (`✠` critico · `†` grave · `·` veniale), bordi unicode.
+**📜 `pergamena`** — editto medievale, in terminale. Costumanza. Cornici et righe a
+puntini, simboli di gravezza (`✠` critico · `†` grave · `·` veniale), et li pigmenti di
+Ocra: ocra per ciò che si proclama, cinabro, ocra bruciata et terraverde per le tre
+gravezze. Son tinte da fondo scuro: su fondo chiaro, `--no-color`.
 
 **📋 `markdown`** — rapporto copiabile in commento PR. Tavola riepilogo +
 sezioni per cavaliere + sentenza in blockquote.
@@ -124,25 +131,30 @@ sezioni per cavaliere + sentenza in blockquote.
 Esempio di pergamena:
 
 ```
-╔══════════════════════════════════════════════════════════════════╗
-║       ⚜  EDICTO DELLA MASNADA DI BRANCALEONE  ⚜                  ║
-║         "Branca, branca, branca!  Leon, leon, leon!"             ║
-╚══════════════════════════════════════════════════════════════════╝
+┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐
+┆             ⚜  EDICTO DELLA MASNADA DI BRANCALEONE  ⚜              ┆
+┆            "Branca, branca, branca!  Leon, leon, leon!"            ┆
+└┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘
 
   📜 Codice giudicato : server/server.go
   🩸 Lignaggio        : PLEBEO
   ⚖  Doglianze        : 1 critici · 4 gravi · 4 veniali
 
+┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
   ⚔  TEOFILATTO DEI LEONZI  ·  custode della sicurezza
-  ✠ CRITICO  AllowAllOrigins: true (line 204)
-    "Mala fides! La porta è aperta come al mercato!"
-    └ CORS aperto: bricconi e ribaldi cavalcano a piacere.
-    └ Rimedio: whitelist esatta delle origini.
+┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+
+  ✠ CRITICO  AllowAllOrigins: true (riga 204)
+    "Sento l'odor di frode! Ti vedo e ti piango."
+    └ La porta è aperta: manigoldi e ribaldi transitano a piacere.
+    └ Rimedio: si scriva lo nome di chi può entrare, et niun altro.
     ...
 
+┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅
   🏰  SENTENZA DI BRANCALEONE DA NORCIA
+┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅
+
   ⚔  VERDETTO: RESPINGO_CON_SDEGNO
-  ⚖  "Sangue di Giuda! Or sì che la cosa s'è fatta seria!"
 ```
 
 ## Del glossario, ovvero lo libro unico
@@ -150,15 +162,17 @@ Esempio di pergamena:
 Lo file [`GLOSSARIO.md`](GLOSSARIO.md) est l'**unico libro** del lessico
 brancaleonese: dizionario tratto dalli dialoghi di
 *L'armata Brancaleone* (1966) et *Brancaleone alle Crociate* (1970).
-Nove sezioni: lessico arcaico → moderno, forme verbali, articoli et pronomi,
-esclamazioni, insulti, frasi celebri, latino maccheronico, costrutti
-sintattici et — la più importante — la **§8 lessico per personaggio**, che
-disegna la firma stilistica di ciascun cavaliere.
+Nove sezioni: lessico arcaico → moderno, forme, articoli et particelle,
+esclamazioni, insulti, frasi celebri, costrutti, la regola d'uso et — la più
+importante — la **§8 lessico per personaggio**, che disegna la firma di ciascun
+cavaliere: le battute *dal film*, et li *calchi di mestiere* fatti con quella
+lingua. Le battute son riscontrate su Wikiquote et su lo studio di Paolino Nappi
+(2015); quelle che non vi si trovano portan lo segno °.
 
 Lo runtime, per sua mano, appende `GLOSSARIO.md` allo system prompt di ogni
 cavaliere (vedi `brancaleone--prompt` in `lisp/brancaleone.el`). Li agenti hanno
-comandamento di **pescare** dallo glossario per ogni finding — mai inventare
-arcaismi de suo capo, *ché Brancaleone da Norcia non fece mai a mezzo con
+comandamento di **pescare** dallo glossario per ogni finding: citare giusto, et
+calcare solo con parole et forme che lì stanno, mai arcaismi de suo capo, *ché Brancaleone da Norcia non fece mai a mezzo con
 nessuno*.
 
 ## Come opera lo runtime parametrico
@@ -192,8 +206,12 @@ sotto-sezione di firma stilistica in §8, ché abbia voce sua propria.
 Codesto progetto est goliardico, ma l'architettura est seria.
 Lo medesimo pattern — runtime parametrico + `.md` come configurazione +
 glossario condiviso come single source of truth — pugna anco in produzione.
-Sostituisci Brancaleone con orchestratore serio, et have' tra le mani un
+Sostituisci Brancaleone con orchestratore serio, et averai tra le mani un
 vero sistema multi-agent.
+
+Lo stemma in cima est disegnato a puntini da `tools/logo.el`, come quelli delle
+altre botteghe: `emacs --batch -Q -l tools/logo.el > logo.svg`. Stesso seme
+(1966), stessi puntini.
 
 > *Branca, branca, branca! Leon, leon, leon!*
 
