@@ -50,34 +50,43 @@ sanza interfaccia, una volta per cavaliere et una per lo duce. Serve dunque
 oltre a Python.
 
 ```bash
-nix run github:avit-io/brancaleone -- --code path/to/main.go
+nix run github:avit-io/brancaleone -- path/to/main.go
 ```
 
-Sanza Nix: `python3 runtime/review.py --code path/to/main.go` (Python 3.10 o più).
+Per averlo sempre allo fianco, `nix profile install github:avit-io/brancaleone`; o da
+altro flake, per overlay:
+
+```nix
+inputs.brancaleone.url = "github:avit-io/brancaleone";
+# nixpkgs.overlays = [ brancaleone.overlays.default ];   poi: pkgs.brancaleone
+```
+
+Sanza Nix: `python3 runtime/review.py path/to/main.go` (Python 3.10 o più).
 
 ## Costumanza d'uso
 
 ```bash
 # Giudica una pergamena (editto medievale colorato in terminale — costumanza)
-brancaleone --code path/to/main.go
+brancaleone path/to/main.go
+
+# Più pergamene insieme: lo codice et li suoi test, ché Pecoro non pianga a vuoto
+brancaleone lisp/sum.el test/sum-test.el
 
 # Giudica un diff et verga lo verdetto in markdown per commento di PR
-git diff main | brancaleone --stdin --format markdown --output verdetto.md
+git diff main | brancaleone --format markdown --output verdetto.md
 
 # Frutto JSON per pipeline
-brancaleone --code main.go --format json --quiet
+brancaleone main.go --format json --quiet
 
 # Altro modello (li nomi son quelli di claude: opus, sonnet, haiku…)
-brancaleone --code main.go --model sonnet
+brancaleone main.go --model sonnet
 ```
 
 ### Stendardi (flag)
 
 | Stendardo | Significato |
 |-----------|-------------|
-| `--code FILE`     | Cammino allo sorgente da giudicare |
-| `--diff FILE`     | Cammino a un diff da giudicare |
-| `--stdin`         | Pesca lo codice dallo stdin |
+| `FILE…`           | Pergamene da giudicare, sorgenti o diff; sanza, si pesca dallo stdin |
 | `--format FMT`    | `pergamena` (costumanza), `markdown`, `json` |
 | `--output FILE`   | Verga su file invece che su stdout |
 | `--model NOME`    | Modello per `claude` (costumanza: quello di `claude`) |
