@@ -25,6 +25,8 @@ ROOT = Path(__file__).parent.parent
 ORCHESTRATOR = ROOT / "orchestrator" / "brancaleone.md"
 # Appesi a ogni prompt: il lessico, e il lignaggio delle lingue.
 COMMON = [ROOT / "GLOSSARIO.md", ROOT / "ARALDICA.md"]
+# Cinque chiamate per review, di poco ragionamento e molta parlata: basta il piccolo.
+MODEL = "claude-haiku-5-5"
 
 # Un cavaliere: il suo .md è agents/<nome>.md. `fields` sono i nomi che lui dà a
 # voce, problema e rimedio; `severities` vanno dalla più grave alla più lieve.
@@ -311,7 +313,7 @@ def main():
                         help="sorgenti o diff da giudicare; senza, si legge lo stdin")
     parser.add_argument("--format", choices=["pergamena", "markdown", "json"], default="pergamena")
     parser.add_argument("--output", help="scrivi su file invece che su stdout")
-    parser.add_argument("--model", help="modello per claude (default: quello di claude)")
+    parser.add_argument("--model", default=MODEL, help=f"modello per claude (default: {MODEL})")
     parser.add_argument("--no-color", action="store_true", help="niente colori ANSI")
     parser.add_argument("--quiet", action="store_true", help="niente progresso su stderr")
     args = parser.parse_args()
