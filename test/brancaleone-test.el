@@ -79,6 +79,30 @@
                                           :object-type 'alist)))
                    4))))
 
+(ert-deftest brancaleone-the-edict-in-lisp-reads-back ()
+  (pcase-let* ((`(,_ ,results . ,sentence) (brancaleone-test--review))
+               (text (brancaleone-render-lisp results sentence "main.go" "1966-04-07"))
+               (edict (car (read-from-string text))))
+    (should-not (string-search "\n" text))
+    (should (eq (plist-get edict :verdetto) 'RESPINGO_CON_SDEGNO))
+    (should (eq (plist-get edict :lignaggio) 'PLEBEO))
+    (should (equal (plist-get edict :conti) '(:critici 4 :gravi 0 :veniali 0)))
+    (should (equal (plist-get edict :fonte) "main.go"))
+    ;; Each complaint by the names of its knight: Teofilatto's issue is his accusa.
+    (should (equal (car (plist-get edict :doglianze))
+                   '(:cavaliere teofilatto :gravezza CRITICO :peso critici :dove "target"
+                     :difetto "accusa" :rimedio "rimedio" :voce "sospetto")))
+    (should (equal (seq-map (lambda (complaint) (plist-get complaint :cavaliere)) (plist-get edict :doglianze))
+                   '(teofilatto zenone pecoro matelda)))))
+
+(ert-deftest brancaleone-the-worst-complaint-comes-first ()
+  (let* ((results `((teofilatto (findings . [((target . "a") (severity . "VENIALE"))]))
+                    (zenone (findings . [((target . "b") (severity . "ERESIA"))]))))
+         (sentence '((verdetto . "SOSPENDO_IL_GIUDIZIO") (lignaggio . "NOBILE") (sintesi . "s")))
+         (edict (brancaleone-edict results sentence "x.el" "d")))
+    (should (equal (seq-map (lambda (complaint) (plist-get complaint :dove)) (plist-get edict :doglianze))
+                   '("b" "a")))))
+
 (ert-deftest brancaleone-a-long-source-stays-in-the-scroll ()
   (pcase-let* ((`(,_ ,results . ,sentence) (brancaleone-test--review))
                (source (string-join (make-list 10 "lisp/intonaco-something.el") ", ")))

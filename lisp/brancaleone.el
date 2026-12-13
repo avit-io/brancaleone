@@ -370,10 +370,54 @@ It tells RESULTS and SENTENCE on SOURCE, dated DATE."
     (json-pretty-print-buffer)
     (buffer-string)))
 
+(defun brancaleone-edict (results sentence source date)
+  "The edict as a value of Lisp: what RESULTS and SENTENCE say of SOURCE, on DATE.
+A plist that `read' gives back: first the verdict, the lineage, the summary
+and the counts, then the complaints, the worst first, each with its knight, its
+weight as the knight names it and as it is counted, where, what, the remedy and
+the voice; last the sentence.  Names are symbols, what is said is strings."
+  (let ((complaints
+         (seq-mapcat
+          (pcase-lambda (`(,name . ,report))
+            (let ((agent (alist-get name brancaleone-agents)))
+              (pcase-let ((`(,voice ,issue ,fix) (plist-get agent :fields)))
+                (seq-map (lambda (finding)
+                           (let ((severity (alist-get 'severity finding)))
+                             (list :cavaliere name
+                                   :gravezza (intern severity)
+                                   :peso (car (brancaleone--tier agent severity))
+                                   :dove (alist-get 'target finding)
+                                   :difetto (alist-get issue finding)
+                                   :rimedio (alist-get fix finding)
+                                   :voce (alist-get voice finding))))
+                         (alist-get 'findings report)))))
+          results)))
+    (list :verdetto (intern (alist-get 'verdetto sentence))
+          :lignaggio (intern (alist-get 'lignaggio sentence))
+          :sintesi (alist-get 'sintesi sentence)
+          :conti (seq-mapcat (pcase-lambda (`(,tier . ,count)) (list (intern (format ":%s" tier)) count))
+                             (brancaleone--count results))
+          :doglianze (seq-sort-by (lambda (complaint)
+                                    (or (seq-position (seq-map #'car brancaleone-tiers)
+                                                      (plist-get complaint :peso))
+                                        (length brancaleone-tiers)))
+                                  #'< complaints)
+          :sentenza (alist-get 'sentenza sentence)
+          :fonte source
+          :data date)))
+
+(defun brancaleone-render-lisp (results sentence source date)
+  "The edict as one line of Lisp, for whoever reads it with `read'.
+See `brancaleone-edict' for RESULTS, SENTENCE, SOURCE and DATE."
+  (let ((print-escape-newlines t)
+        (print-length nil)
+        (print-level nil))
+    (prin1-to-string (brancaleone-edict results sentence source date))))
+
 ;;;; The arguments
 
 (defconst brancaleone-usage
-  "uso: brancaleone [FILE…] [--format pergamena|markdown|json] [--output FILE]
+  "uso: brancaleone [FILE…] [--format pergamena|markdown|json|lisp] [--output FILE]
                    [--model NOME] [--no-color] [--quiet]
 
 Code review per mano della masnada. Senza FILE si legge lo stdin."
@@ -484,7 +528,8 @@ running together, and the answers when they have all finished."
                            (getenv "BRANCALEONE_STDOUT_TTY"))))
                     ("markdown" (brancaleone-render-markdown results sentence source date))
                     ("json" (brancaleone-render-json results sentence source date))
-                    (_ (user-error "Foggia sconosciuta: %s (pergamena, markdown, json)" format)))))
+                    ("lisp" (brancaleone-render-lisp results sentence source date))
+                    (_ (user-error "Foggia sconosciuta: %s (pergamena, markdown, json, lisp)" format)))))
       (if output
           (let ((coding-system-for-write 'utf-8))
             (write-region edict nil output nil 'silent)

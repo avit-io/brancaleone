@@ -2,12 +2,21 @@
   description = "Brancaleone: a band of knights that reviews your code, through headless claude";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+  # The verbs, for concione: lib.verbs and concione-verb, with Sinopia beneath them.
+  inputs.concione.url = "github:avit-io/concione";
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, concione }:
     let
       # ponytail: x86_64-linux only, like the other workshops; genAttrs over systems when needed.
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; overlays = [ self.overlays.default ]; };
+
+      # The diff of a commit, judged by the band, in Lisp: what the verb review asks.
+      reviewDiff = pkgs.writeShellApplication {
+        name = "brancaleone-review-diff";
+        runtimeInputs = [ pkgs.git pkgs.brancaleone pkgs.coreutils ];
+        text = builtins.readFile ./verbs/review-diff;
+      };
     in
     {
       # For another flake: `nixpkgs.overlays = [ brancaleone.overlays.default ]` gives pkgs.brancaleone.
@@ -18,18 +27,53 @@
         '';
       };
 
-      packages.${system}.default = pkgs.brancaleone;
+      packages.${system} = {
+        default = pkgs.brancaleone;
+        review-diff = reviewDiff;
+      };
 
-      # No warning is let through, the band without claude, and the command answers.
-      checks.${system}.test = pkgs.runCommand "brancaleone-test" { nativeBuildInputs = [ pkgs.emacs-nox ]; } ''
-        export HOME=$TMPDIR
-        cp -r ${self}/. . && chmod -R u+w .
-        emacs --batch -Q -L lisp --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile lisp/brancaleone.el
-        rm -f lisp/*.elc
-        emacs --batch -Q -L lisp -l test/brancaleone-test.el -f ert-run-tests-batch-and-exit
-        ${pkgs.brancaleone}/bin/brancaleone --help | grep -q masnada
-        touch $out
-      '';
+      # The band as an object of concione: `nix run .#review -- of=URL rev=REV base=BASE`, or
+      # from a catalog, (brancaleone . "github:avit-io/brancaleone").  The default app is the
+      # command: it is not a verb, and concione never asks it.
+      apps.${system} =
+        concione.lib.verbs pkgs {
+          inherit self;
+          script = ./verbs/verbs.el;
+          names = [ "review" ];
+          runtimeInputs = [ reviewDiff ];
+        }
+        // {
+          default = {
+            type = "app";
+            program = "${pkgs.brancaleone}/bin/brancaleone";
+            meta.description = "La masnada, come comando";
+          };
+        };
+
+      checks.${system} = {
+        # No warning is let through, the band without claude, and the command answers.
+        test = pkgs.runCommand "brancaleone-test" { nativeBuildInputs = [ pkgs.emacs-nox ]; } ''
+          export HOME=$TMPDIR
+          cp -r ${self}/. . && chmod -R u+w .
+          emacs --batch -Q -L lisp --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile lisp/brancaleone.el
+          rm -f lisp/*.elc
+          emacs --batch -Q -L lisp -l test/brancaleone-test.el -f ert-run-tests-batch-and-exit
+          ${pkgs.brancaleone}/bin/brancaleone --help | grep -q masnada
+          touch $out
+        '';
+
+        # The verb review without claude: its Lisp, and its way through git.
+        verbs = pkgs.runCommand "brancaleone-test-verbs"
+          { nativeBuildInputs = [ (concione.lib.emacs pkgs) pkgs.git pkgs.bash ]; } ''
+          export HOME=$TMPDIR
+          cp -r ${self}/. . && chmod -R u+w .
+          emacs --batch -Q -L lisp --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile verbs/verbs.el
+          rm -f verbs/*.elc
+          emacs --batch -Q -L lisp -l test/verbs-test.el -f ert-run-tests-batch-and-exit
+          bash test/review-diff-test.sh verbs/review-diff
+          touch $out
+        '';
+      };
 
       devShells.${system}.default = pkgs.mkShell { packages = [ pkgs.emacs-nox ]; };
 
