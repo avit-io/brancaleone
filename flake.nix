@@ -6,6 +6,7 @@
   inputs.concione.url = "github:avit-io/concione";
   # The types of their words: the value objects every context says the same way.
   inputs.bardo.url = "github:avit-io/bardo";
+  inputs.bardo.inputs.sinopia.follows = "concione/sinopia";
 
   outputs = { self, nixpkgs, concione, bardo }:
     let
