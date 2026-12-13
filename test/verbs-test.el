@@ -29,7 +29,7 @@
   "What the verb review gives with ARGV: (OUT ERR CODE)."
   (seq-take (sinopia-effect-denote
              (concione-verb-plan brancaleone-verbs-review #'brancaleone-verbs--review
-                                 (sinopia-script-input :argv argv))
+                                 (sinopia-script-input :argv argv) brancaleone-verbs-types)
              (list :commands `((("brancaleone-review-diff" "https://h/r" "fix" "main")
                                 . (ok ,(concat brancaleone-verbs-test--edict "\n")))
                                (("brancaleone-review-diff" "https://h/r" "same" "same")
@@ -56,7 +56,16 @@
   (let ((interface (car (read-from-string (car (brancaleone-verbs-test--call "describe"))))))
     (should (equal (plist-get interface :interface) "1.0"))
     (should (eq (plist-get interface :autonomy) 'read))
-    (should (equal (seq-map #'car (plist-get interface :asks)) '(of rev base)))))
+    (should (equal (plist-get interface :asks) '((of repository) (rev ref) (base ref))))
+    (should (equal (seq-map #'car (plist-get interface :types)) '(repository ref)))))
+
+(ert-deftest brancaleone-verbs-review-asks-only-what-it-may-clone ()
+  (should (equal (brancaleone-verbs-test--call "of=/home/me/secret" "rev=fix" "base=main")
+                 '("" "review: of=/home/me/secret is not repository\n" 2)))
+  (should (= (nth 2 (brancaleone-verbs-test--call "of=file:///etc" "rev=fix" "base=main")) 2))
+  (should (= (nth 2 (brancaleone-verbs-test--call "of=ext::sh -c x" "rev=fix" "base=main")) 2))
+  (should (= (nth 2 (brancaleone-verbs-test--call "of=https://h/r" "rev=--upload-pack=x" "base=main")) 2))
+  (should (= (nth 2 (brancaleone-verbs-test--call "of=git@github.com:avit-io/concione.git" "rev=same" "base=same")) 1)))
 
 (ert-deftest brancaleone-verbs-review-passes-on-what-fails ()
   (pcase-let ((`(,out ,err ,code) (brancaleone-verbs-test--call "of=https://h/r" "rev=same" "base=same")))

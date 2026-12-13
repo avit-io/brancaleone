@@ -192,11 +192,16 @@ nix run github:avit-io/brancaleone#review -- of=https://github.com/avit-io/conci
 (brancaleone/review (of . "https://github.com/avit-io/concione") (rev . "fix/four-bugs") (base . "main"))
 ```
 
+Le parole hanno tipo, non prosa: `(of repository) (rev ref) (base ref)`, et li tipi son
+dichiarati in `verbs/verbs.el`. Uno `repository` si clona per `https` o `ssh`, uno `ref` non
+comincia come un'opzione: lo resto Concione lo rifiuta prima che si cloni alcunché.
+
 Lo verbo **legge e basta**: clona lo repository in cartella temporanea, sanza li blob che lo
 diff non chiede, et li cavalieri non hanno strumenti. Ma lo diff va a `claude`, et chi scrive
-lo messaggio può essere un modello ([messo](https://github.com/avit-io/messo)): però si giudican
-solo repository `https` et `ssh`, mai di questa macchina. Chi esegue Concione può allargare
-con `BRANCALEONE_REVIEW_PROTOCOLS="https ssh file"`; chi scrive lo messaggio no.
+lo messaggio può essere chiunque: però si giudican solo repository `https` et `ssh`, mai di
+questa macchina, et `verbs/review-diff` lo ricontrolla da sé. Chi esegue Concione può
+allargare lo script con `BRANCALEONE_REVIEW_PROTOCOLS="https ssh file"`; chi scrive lo
+messaggio no.
 
 L'opera la fa `verbs/review-diff`; `verbs/verbs.el` est lo verbo, et `claude` resta quello
 di chi lo esegue, già autenticato.

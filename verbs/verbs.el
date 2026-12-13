@@ -19,8 +19,10 @@
 ;; the worst complaint first.  The voice of each knight stays in the edict, for those who read
 ;; it in the terminal.
 ;;
-;; The work is done by brancaleone-review-diff (verbs/review-diff), which the app finds on its
-;; path, with git and the band; `claude' is the one of whoever runs it.
+;; The words have types (`concione-type'): a repository of https or ssh, and refs that do not
+;; start as an option; the verb refuses anything else before it clones.  The work is done by
+;; brancaleone-review-diff (verbs/review-diff), which the app finds on its path, with git and
+;; the band; `claude' is the one of whoever runs it.
 
 ;;; Code:
 
@@ -28,13 +30,18 @@
 (require 'subr-x)
 (require 'concione-verb)
 
+(defconst brancaleone-verbs-types
+  '((repository :string (seq (or "https://" "ssh://" (seq "git@" (+ (any "a-zA-Z0-9.-")) ":"))
+                             (+ (any "a-zA-Z0-9._/~:@-"))))
+    (ref :string (seq (any "a-zA-Z0-9_") (* (any "a-zA-Z0-9_./-")))))
+  "The types of the words of the verbs of the band.
+A repository is one that git clones by https or ssh; a ref is a branch, a tag
+or a commit, that does not start as an option.")
+
 (defconst brancaleone-verbs-review
   '(:name "review" :interface "1.0" :autonomy read
-    :asks ((of "the repository, as git clones it: https://... or git@...:...")
-           (rev "the commit, the branch or the tag to judge")
-           (base "what it is judged against: the diff is base...rev"))
-    :gives "the verdict of the band, and its complaints, the worst first, as one line of Lisp"
-    :keeps "it reads: it clones into a temporary directory, and the knights have no tools")
+    :asks ((of repository) (rev ref) (base ref))
+    :gives string)
   "The interface of the verb review.")
 
 (defun brancaleone-verbs-line (text)
@@ -70,6 +77,6 @@ the edict.  It is read, never evaluated."
   `((,brancaleone-verbs-review . brancaleone-verbs--review))
   "The verbs of the band: each its interface and its function.")
 
-(concione-verb-main brancaleone-verbs)
+(concione-verb-main brancaleone-verbs brancaleone-verbs-types)
 
 ;;; verbs.el ends here
