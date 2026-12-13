@@ -193,7 +193,8 @@ nix run github:avit-io/brancaleone#review -- of=https://github.com/avit-io/conci
 ```
 
 Le parole hanno tipo, non prosa: `(of repository) (rev ref) (base ref)`, et li tipi son
-dichiarati in `verbs/verbs.el`. Uno `repository` si clona per `https` o `ssh`, uno `ref` non
+quelli dello [bardo](https://github.com/avit-io/bardo), che li dice una volta per tutti li
+contesti: la masnada niuno ne dichiara de suo capo. Uno `repository` si clona per `https` o `ssh`, uno `ref` non
 comincia come un'opzione: lo resto Concione lo rifiuta prima che si cloni alcunché.
 
 Lo verbo **legge e basta**: clona lo repository in cartella temporanea, sanza li blob che lo
