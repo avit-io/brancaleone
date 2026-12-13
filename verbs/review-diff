@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# brancaleone-review-diff OF REV BASE: the diff from BASE to REV of the repository OF, judged by
+# the band; the edict in Lisp.  The verb review of concione asks it (verbs/verbs.el).
+#
+# The repository is cloned bare, without its blobs but those of the diff, into a temporary
+# directory that is removed on leaving: nothing else is touched.  The diff goes to claude, so
+# not every repository may be asked: only those of the protocols in BRANCALEONE_REVIEW_PROTOCOLS
+# (https and ssh), which is of whoever runs concione, not of whoever writes the message.  A
+# model cannot have a repository of this machine read, and sent away.
+set -euo pipefail
+
+if [ $# -ne 3 ]; then
+  echo "uso: brancaleone-review-diff OF REV BASE" >&2
+  exit 2
+fi
+of=$1 rev=$2 base=$3
+
+case $of in
+  https://*) protocol="https" ;;
+  ssh://* | git@*:*) protocol="ssh" ;;
+  file://* | /*) protocol="file" ;;
+  *) protocol="unknown" ;;
+esac
+case " ${BRANCALEONE_REVIEW_PROTOCOLS:-https ssh} " in
+  *" $protocol "*) ;;
+  *)
+    echo "brancaleone-review-diff: $of non si giudica: i protocolli ammessi sono ${BRANCALEONE_REVIEW_PROTOCOLS:-https ssh}" >&2
+    exit 2
+    ;;
+esac
+for name in "$rev" "$base"; do
+  case $name in
+    -* | "")
+      echo "brancaleone-review-diff: non è un nome di commit: '$name'" >&2
+      exit 2
+      ;;
+  esac
+done
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+# The protocol, in the clone and in what it fetches later, when the diff wants its blobs.
+only=(-c protocol.allow=never -c "protocol.$protocol.allow=always")
+git "${only[@]}" clone --quiet --bare --filter=blob:none \
+  --config protocol.allow=never --config "protocol.$protocol.allow=always" \
+  -- "$of" "$tmp/repo.git"
+
+commit() {
+  git -C "$tmp/repo.git" rev-parse --verify --quiet --end-of-options "$1^{commit}" ||
+    { echo "brancaleone-review-diff: in $of non c'è $1" >&2; exit 1; }
+}
+from=$(commit "$base")
+to=$(commit "$rev")
+
+git -C "$tmp/repo.git" diff "$from...$to" >"$tmp/diff"
+if [ ! -s "$tmp/diff" ]; then
+  echo "brancaleone-review-diff: tra $base e $rev non c'è nulla da giudicare" >&2
+  exit 1
+fi
+brancaleone --format lisp --quiet --no-color <"$tmp/diff"

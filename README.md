@@ -41,8 +41,13 @@ brancaleone/
 │   └── brancaleone.el       # motore parametrico, in Emacs Lisp
 ├── bin/
 │   └── brancaleone          # lo comando: Emacs in batch su quel file
+├── verbs/
+│   ├── verbs.el             # lo verbo review, per Concione
+│   └── review-diff          # lo diff d'un commit, giudicato dalla masnada
 ├── test/
-│   └── brancaleone-test.el  # la masnada sanza claude
+│   ├── brancaleone-test.el  # la masnada sanza claude
+│   ├── verbs-test.el        # lo verbo sanza claude et sanza git
+│   └── review-diff-test.sh  # lo diff, sanza claude
 ├── tools/
 │   └── logo.el              # lo stemma, disegnato a puntini
 ├── logo.svg
@@ -94,7 +99,7 @@ brancaleone main.go --model sonnet
 | Stendardo | Significato |
 |-----------|-------------|
 | `FILE…`           | Pergamene da giudicare, sorgenti o diff; sanza, si pesca dallo stdin |
-| `--format FMT`    | `pergamena` (costumanza), `markdown`, `json` |
+| `--format FMT`    | `pergamena` (costumanza), `markdown`, `json`, `lisp` |
 | `--output FILE`   | Verga su file invece che su stdout |
 | `--model NOME`    | Modello per `claude` (costumanza: `claude-haiku-5-5`) |
 | `--no-color`      | Spegni li colori ANSI (giova in pergamena) |
@@ -128,6 +133,18 @@ sezioni per cavaliere + sentenza in blockquote.
 **🔧 `json`** — frutto strutturato per pipeline. Reca `summary` (numeri),
 `subagents` (rapporti grezzi), `sentenza`.
 
+**🪶 `lisp`** — una riga sola, che `read` rende tale e quale: prima lo verdetto, lo
+lignaggio, la sintesi et li conti, poi le doglianze, la più grave innanzi, ciascuna col suo
+cavaliere, la gravezza, lo dove, lo difetto, lo rimedio et la voce; in fondo la sentenza.
+Li nomi son simboli, lo detto son stringhe:
+
+```elisp
+(:verdetto RESPINGO_CON_SDEGNO :lignaggio PLEBEO :sintesi "…" :conti (:critici 1 :gravi 4 :veniali 4)
+ :doglianze ((:cavaliere teofilatto :gravezza CRITICO :peso critici :dove "riga 204"
+              :difetto "…" :rimedio "…" :voce "Sento l'odor di frode!") …)
+ :sentenza "…" :fonte "server/server.go" :data "1966-04-07")
+```
+
 Esempio di pergamena:
 
 ```
@@ -156,6 +173,39 @@ Esempio di pergamena:
 
   ⚔  VERDETTO: RESPINGO_CON_SDEGNO
 ```
+
+## Dello verbo per Concione
+
+La masnada est anco **oggetto** di [Concione](https://github.com/avit-io/concione): lo
+flake offre lo verbo `review`, che giudica lo diff d'un commit d'un repository contro una
+base, et risponde con una riga di Lisp, la più grave doglianza innanzi, sanza le voci dei
+cavalieri, che restano nell'editto.
+
+```sh
+nix run github:avit-io/brancaleone#review -- of=https://github.com/avit-io/concione rev=fix/four-bugs base=main
+```
+
+```elisp
+;; nel catalogo di Concione
+((brancaleone . "github:avit-io/brancaleone"))
+;; et poi
+(brancaleone/review (of . "https://github.com/avit-io/concione") (rev . "fix/four-bugs") (base . "main"))
+```
+
+Le parole hanno tipo, non prosa: `(of repository) (rev ref) (base ref)`, et li tipi son
+quelli dello [bardo](https://github.com/avit-io/bardo), che li dice una volta per tutti li
+contesti: la masnada niuno ne dichiara de suo capo. Uno `repository` si clona per `https` o `ssh`, uno `ref` non
+comincia come un'opzione: lo resto Concione lo rifiuta prima che si cloni alcunché.
+
+Lo verbo **legge e basta**: clona lo repository in cartella temporanea, sanza li blob che lo
+diff non chiede, et li cavalieri non hanno strumenti. Ma lo diff va a `claude`, et chi scrive
+lo messaggio può essere chiunque: però si giudican solo repository `https` et `ssh`, mai di
+questa macchina, et `verbs/review-diff` lo ricontrolla da sé. Chi esegue Concione può
+allargare lo script con `BRANCALEONE_REVIEW_PROTOCOLS="https ssh file"`; chi scrive lo
+messaggio no.
+
+L'opera la fa `verbs/review-diff`; `verbs/verbs.el` est lo verbo, et `claude` resta quello
+di chi lo esegue, già autenticato.
 
 ## Del glossario, ovvero lo libro unico
 
