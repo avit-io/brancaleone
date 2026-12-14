@@ -48,6 +48,10 @@ brancaleone/
 │   ├── brancaleone-test.el  # la masnada sanza claude
 │   ├── verbs-test.el        # lo verbo sanza claude et sanza git
 │   └── review-diff-test.sh  # lo diff, sanza claude
+├── .claude-plugin/
+│   └── plugin.json          # lo repo come plugin di Claude Code
+├── commands/
+│   └── brancaleone-review.md  # /brancaleone-review, con la cernita
 ├── tools/
 │   └── logo.el              # lo stemma, disegnato a puntini
 ├── logo.svg
@@ -206,6 +210,21 @@ messaggio no.
 
 L'opera la fa `verbs/review-diff`; `verbs/verbs.el` est lo verbo, et `claude` resta quello
 di chi lo esegue, già autenticato.
+
+## Dello plugin per Claude Code
+
+La masnada si chiama anco da dentro una sessione di Claude Code: lo repo est un plugin, et lo
+comando est `/brancaleone-review`. Sanza argomenti giudica lo diff di lavoro (o, se tace, quello
+dello branch sulla sua base); con argomenti, quelli file.
+
+```sh
+claude --plugin-dir path/to/brancaleone
+```
+
+La masnada per costume esagera, et la sessione fa da cernita: prende l'editto in `json`, apre lo
+codice citato, scarta le doglianze false, doppie o di solo lignaggio, et ne tiene al più cinque,
+con le battute dei cavalieri et la sentenza di Brancaleone tali e quali. Serve `brancaleone` nello
+PATH, et `claude` per li cavalieri.
 
 ## Del glossario, ovvero lo libro unico
 
