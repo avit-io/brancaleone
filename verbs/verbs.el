@@ -67,9 +67,9 @@ the edict.  It is read, never evaluated."
   (concione-ask (list "brancaleone-review-diff"
                       (alist-get 'of pairs) (alist-get 'rev pairs) (alist-get 'base pairs))
                 (lambda (text)
-                  (pcase (sinopia-try (lambda () (brancaleone-verbs-line text)))
-                    (`(ok ,line) (list (sinopia-effect-out (concat line "\n"))))
-                    (_ (concione-fail (format "[ERROR] la masnada non ha risposto in Lisp: %s" text)))))))
+                  (pcase (ignore-errors (brancaleone-verbs-line text))
+                    ('nil (concione-fail (format "review: la masnada non ha risposto in Lisp: %s" text)))
+                    (line (concione-give (read line)))))))
 
 (defconst brancaleone-verbs
   `((,brancaleone-verbs-review . brancaleone-verbs--review))

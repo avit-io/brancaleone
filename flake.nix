@@ -74,6 +74,7 @@
           emacs --batch -Q -L lisp -L ${bardo.lib.lisp} --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile verbs/verbs.el
           rm -f verbs/*.elc
           emacs --batch -Q -L lisp -L ${bardo.lib.lisp} -l test/verbs-test.el -f ert-run-tests-batch-and-exit
+          emacs --batch -Q -l concione-verb -f concione-verb-check-batch verbs/verbs.el
           bash test/review-diff-test.sh verbs/review-diff
           touch $out
         '';

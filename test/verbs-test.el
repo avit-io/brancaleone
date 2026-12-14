@@ -11,7 +11,7 @@
 (require 'brancaleone)
 (require 'concione-verb)
 
-(sinopia-script-load (expand-file-name "../verbs/verbs.el"
+(concione-verb-load (expand-file-name "../verbs/verbs.el"
                                        (file-name-directory (or load-file-name buffer-file-name))))
 
 (defconst brancaleone-verbs-test--edict
@@ -27,16 +27,14 @@
 
 (defun brancaleone-verbs-test--call (&rest argv)
   "What the verb review gives with ARGV: (OUT ERR CODE)."
-  (seq-take (sinopia-effect-denote
-             (concione-verb-plan brancaleone-verbs-review #'brancaleone-verbs--review
-                                 (sinopia-script-input :argv argv) brancaleone-verbs-types)
+  (concione-verb-try brancaleone-verbs-review #'brancaleone-verbs--review argv
              (list :commands `((("brancaleone-review-diff" "https://h/r" "fix" "main")
                                 . (ok ,(concat brancaleone-verbs-test--edict "\n")))
                                (("brancaleone-review-diff" "https://h/r" "same" "same")
                                 . (err (exit 1 "" "tra same e same non c'è nulla da giudicare\n")))
                                (("brancaleone-review-diff" "https://h/r" "odd" "main")
-                                . (ok "Sangue di Giuda!\n")))))
-            3))
+                                . (ok "Sangue di Giuda!\n"))))
+             nil brancaleone-verbs-types))
 
 (ert-deftest brancaleone-verbs-review-answers-the-short-way ()
   (pcase-let ((`(,out ,err ,code) (brancaleone-verbs-test--call "of=https://h/r" "rev=fix" "base=main")))
@@ -60,8 +58,10 @@
     (should (equal (seq-map #'car (plist-get interface :types)) '(repository ref)))))
 
 (ert-deftest brancaleone-verbs-review-asks-only-what-it-may-clone ()
-  (should (equal (brancaleone-verbs-test--call "of=/home/me/secret" "rev=fix" "base=main")
-                 '("" "review: of=/home/me/secret is not repository\n" 2)))
+  ;; A wrong call says which word, and the shape of its type.
+  (pcase-let ((`(,out ,err ,code) (brancaleone-verbs-test--call "of=/home/me/secret" "rev=fix" "base=main")))
+    (should (equal (list out code) '("" 2)))
+    (should (string-prefix-p "review: of=/home/me/secret is not repository: " err)))
   (should (= (nth 2 (brancaleone-verbs-test--call "of=file:///etc" "rev=fix" "base=main")) 2))
   (should (= (nth 2 (brancaleone-verbs-test--call "of=ext::sh -c x" "rev=fix" "base=main")) 2))
   (should (= (nth 2 (brancaleone-verbs-test--call "of=https://h/r" "rev=--upload-pack=x" "base=main")) 2))
@@ -70,8 +70,8 @@
 (ert-deftest brancaleone-verbs-review-passes-on-what-fails ()
   (pcase-let ((`(,out ,err ,code) (brancaleone-verbs-test--call "of=https://h/r" "rev=same" "base=same")))
     (should (equal out ""))
-    (should (string-prefix-p "[ERROR] brancaleone-review-diff " err))
-    (should (string-suffix-p ": tra same e same non c'è nulla da giudicare\n" err))
+    (should (equal err (concat "tra same e same non c'è nulla da giudicare\n"
+                               "brancaleone-review-diff https://h/r same same: it exits with 1\n")))
     (should (= code 1)))
   (should (= (nth 2 (brancaleone-verbs-test--call "of=https://h/r" "rev=odd" "base=main")) 1))
   (should (= (nth 2 (brancaleone-verbs-test--call "of=https://h/r" "rev=fix")) 2)))
