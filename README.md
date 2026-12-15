@@ -193,7 +193,7 @@ nix run github:avit-io/brancaleone#review -- of=https://github.com/avit-io/conci
 ;; nel catalogo di Concione
 ((brancaleone . "github:avit-io/brancaleone"))
 ;; et poi
-(brancaleone/review (of . "https://github.com/avit-io/concione") (rev . "fix/four-bugs") (base . "main"))
+(brancaleone/review :at "main" :of "https://github.com/avit-io/concione" :rev "fix/four-bugs" :base "main")
 ```
 
 Le parole hanno tipo, non prosa: `(of repository) (rev ref) (base ref)`, et li tipi son
