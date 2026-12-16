@@ -6,8 +6,8 @@
 ;; the package `object', made by `concione.lib.object', and this is its script.  There is one,
 ;; review: the diff of a commit of a repository, judged by the knights.
 ;;
-;;   concione '(brancaleone/review (of . "https://github.com/avit-io/concione")
-;;                                 (rev . "fix/four-bugs") (base . "main"))'
+;;   concione '(brancaleone/review :at "main" :of "https://github.com/avit-io/concione"
+;;                                 :rev "fix/four-bugs" :base "main")'
 ;;
 ;; It reads: the repository is cloned in a temporary directory, and the knights have no
 ;; tools.  It answers with one line of Lisp, what whoever asked needs to go on:
@@ -41,8 +41,11 @@ branch, a tag or a commit, that does not start as an option.")
 
 (defconst brancaleone-verbs-review
   '(:name "review" :interface "1.0" :autonomy read
-    :asks ((of repository) (rev ref) (base ref))
-    :gives string)
+    :doc "The diff that REV adds to BASE, judged by the band: (:verdetto :sintesi :conti :doglianze),
+the worst complaint first.  The diff goes to claude, of whoever runs it: a dry run too."
+    :asks ((of repository :doc "the repository that git clones, by https or ssh: it reads what is pushed")
+           (rev ref :doc "the branch, tag or commit to judge")
+           (base ref :doc "what it is judged against, as main")))
   "The interface of the verb review.")
 
 (defun brancaleone-verbs-line (text)
