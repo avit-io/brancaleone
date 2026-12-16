@@ -13,55 +13,39 @@
         ]
       },
       "locked": {
-        "lastModified": 1797160752,
-        "narHash": "sha256-tdPdf6eSkKY+KVLxkXjIXTUfAII7ptaQgJyua/ECPKM=",
+        "lastModified": 1797411607,
+        "narHash": "sha256-uiHzWxBjP1w6dNxkp+eJFMUmuk1sTdXAx+0fTZfRm6s=",
         "owner": "avit-io",
         "repo": "bardo",
-        "rev": "d059f71d3ba88ffa1a7f0368061ef3a039747d4a",
+        "rev": "cf5fa61114e3913a03165f2392d5b40278a0b741",
         "type": "github"
       },
       "original": {
         "owner": "avit-io",
         "repo": "bardo",
-        "type": "github"
-      }
-    },
-    "bottega": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796576744,
-        "narHash": "sha256-Sd5ZOy6WEXvPdjjFlWLLInqRZUxpoSr38ED9VTxV9AQ=",
-        "owner": "avit-io",
-        "repo": "bottega",
-        "rev": "14501fe29fdf9338ae2b27bdd88c0a45dc118c5f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "avit-io",
-        "repo": "bottega",
         "type": "github"
       }
     },
     "concione": {
       "inputs": {
-        "bottega": [
-          "concione",
-          "sinopia",
-          "bottega"
-        ],
         "nixpkgs": [
           "concione",
           "sinopia",
           "nixpkgs"
         ],
+        "ocra": [
+          "concione",
+          "sinopia",
+          "ocra"
+        ],
         "sinopia": "sinopia"
       },
       "locked": {
-        "lastModified": 1797238542,
-        "narHash": "sha256-bd2kRCMS00MxwZCQr3n7ScBhH9ShV2n/1H4nZYxlZmo=",
+        "lastModified": 1797411794,
+        "narHash": "sha256-24XjDPSIQ78H/9n3LHOF5SkhKxDUqTlRwNgiYmazIqg=",
         "owner": "avit-io",
         "repo": "concione",
-        "rev": "4d91bc272c5be35139277304460e7ff8bea5a692",
+        "rev": "679f6bfc3547d333b6313d31776e85aa6c44dd5f",
         "type": "github"
       },
       "original": {
@@ -102,6 +86,22 @@
         "type": "github"
       }
     },
+    "ocra": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797242991,
+        "narHash": "sha256-YqsAidVdOoGthKPE4hANOWAiEv/SzJEbOGREb86A4i4=",
+        "owner": "avit-io",
+        "repo": "ocra",
+        "rev": "c433c50988a4a0698eac695b561523e6d7828308",
+        "type": "github"
+      },
+      "original": {
+        "owner": "avit-io",
+        "repo": "ocra",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "bardo": "bardo",
@@ -111,15 +111,15 @@
     },
     "sinopia": {
       "inputs": {
-        "bottega": "bottega",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "ocra": "ocra"
       },
       "locked": {
-        "lastModified": 1797238263,
-        "narHash": "sha256-uU/oNZ024P4R0tA4hLeAldyUbq9jPFblWYwKD9LiT+s=",
+        "lastModified": 1797411585,
+        "narHash": "sha256-sON70s0UTjxLxaNoBKXRJ7lsO6qlQ1B2XtE6KI8hjeo=",
         "owner": "avit-io",
         "repo": "sinopia",
-        "rev": "fe57f3d87f189d484dfd7b38cd0cd083ee0b76c2",
+        "rev": "eceb0d6d087e75a45f21f3c972045ae5cbf154a1",
         "type": "github"
       },
       "original": {

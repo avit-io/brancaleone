@@ -2,7 +2,7 @@
   description = "Brancaleone: a band of knights that reviews your code, through headless claude";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-  # The verbs, for concione: lib.verbs and concione-verb, with Sinopia beneath them.
+  # The band as an object of concione: lib.object and concione-verb, with Sinopia beneath them.
   inputs.concione.url = "github:avit-io/concione";
   # The types of their words: the value objects every context says the same way.
   inputs.bardo.url = "github:avit-io/bardo";
@@ -20,6 +20,16 @@
         runtimeInputs = [ pkgs.git pkgs.brancaleone pkgs.coreutils ];
         text = builtins.readFile ./verbs/review-diff;
       };
+
+      # The band as an object of concione, built: bin/verb, and what it says of itself.  The
+      # flake names no verb: `review' is in verbs/verbs.el, and what Nix says is where the
+      # source is, and with what it runs.
+      object = concione.lib.object pkgs (band // { programs = [ reviewDiff ]; });
+      band = {
+        inherit self;
+        script = ./verbs/verbs.el;
+        loadPath = [ bardo.lib.lisp ];
+      };
     in
     {
       # For another flake: `nixpkgs.overlays = [ brancaleone.overlays.default ]` gives pkgs.brancaleone.
@@ -33,28 +43,27 @@
       packages.${system} = {
         default = pkgs.brancaleone;
         review-diff = reviewDiff;
+        # What concione builds once for a commit, and then speaks to:
+        # `nix run .#object -- review of=URL rev=REV base=BASE`, or from a catalog,
+        # (brancaleone . "github:avit-io/brancaleone").
+        inherit object;
       };
 
-      # The band as an object of concione: `nix run .#review -- of=URL rev=REV base=BASE`, or
-      # from a catalog, (brancaleone . "github:avit-io/brancaleone").  The default app is the
-      # command: it is not a verb, and concione never asks it.
-      apps.${system} =
-        concione.lib.verbs pkgs {
-          inherit self;
-          script = ./verbs/verbs.el;
-          names = [ "review" ];
-          loadPath = [ bardo.lib.lisp ];
-          runtimeInputs = [ reviewDiff ];
-        }
-        // {
-          default = {
-            type = "app";
-            program = "${pkgs.brancaleone}/bin/brancaleone";
-            meta.description = "La masnada, come comando";
-          };
+      # The default app is the command: it is not the object, and concione never asks it.
+      apps.${system} = {
+        default = {
+          type = "app";
+          program = "${pkgs.brancaleone}/bin/brancaleone";
+          meta.description = "La masnada, come comando";
         };
+      }
+      # For a gateway of before, that asks an app for each verb; it goes when none is left.
+      // concione.lib.verbs pkgs (band // { names = [ "review" ]; runtimeInputs = [ reviewDiff ]; });
 
       checks.${system} = {
+        # What concione builds of the band is built here too.
+        inherit object;
+
         # No warning is let through, the band without claude, and the command answers.
         test = pkgs.runCommand "brancaleone-test" { nativeBuildInputs = [ pkgs.emacs-nox ]; } ''
           export HOME=$TMPDIR
