@@ -21,10 +21,10 @@
       # The band as an object of concione, built: bin/verb, and what it says of itself.  The
       # flake names no verb: `review' is in verbs/verbs.el, and what Nix says is where the
       # source is, and with what it runs.
-      object = concione.lib.object pkgs (band // { programs = [ reviewDiff ]; });
-      band = {
+      object = concione.lib.object pkgs {
         inherit self;
         script = ./verbs/verbs.el;
+        programs = [ reviewDiff ];
       };
     in
     {
@@ -52,9 +52,7 @@
           program = "${pkgs.brancaleone}/bin/brancaleone";
           meta.description = "La masnada, come comando";
         };
-      }
-      # For a gateway of before, that asks an app for each verb; it goes when none is left.
-      // concione.lib.verbs pkgs (band // { names = [ "review" ]; runtimeInputs = [ reviewDiff ]; });
+      };
 
       checks.${system} = {
         # What concione builds of the band is built here too.

@@ -3,7 +3,7 @@
 
 ;;; Commentary:
 ;; The band as an object of concione (https://github.com/avit-io/concione): the flake offers
-;; its verbs as apps, made by `concione.lib.verbs', and this is their script.  There is one,
+;; the package `object', made by `concione.lib.object', and this is its script.  There is one,
 ;; review: the diff of a commit of a repository, judged by the knights.
 ;;
 ;;   concione '(brancaleone/review (of . "https://github.com/avit-io/concione")
