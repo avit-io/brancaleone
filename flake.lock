@@ -1,31 +1,5 @@
 {
   "nodes": {
-    "bardo": {
-      "inputs": {
-        "nixpkgs": [
-          "bardo",
-          "sinopia",
-          "nixpkgs"
-        ],
-        "sinopia": [
-          "concione",
-          "sinopia"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797411607,
-        "narHash": "sha256-uiHzWxBjP1w6dNxkp+eJFMUmuk1sTdXAx+0fTZfRm6s=",
-        "owner": "avit-io",
-        "repo": "bardo",
-        "rev": "cf5fa61114e3913a03165f2392d5b40278a0b741",
-        "type": "github"
-      },
-      "original": {
-        "owner": "avit-io",
-        "repo": "bardo",
-        "type": "github"
-      }
-    },
     "concione": {
       "inputs": {
         "nixpkgs": [
@@ -104,7 +78,6 @@
     },
     "root": {
       "inputs": {
-        "bardo": "bardo",
         "concione": "concione",
         "nixpkgs": "nixpkgs_2"
       }
