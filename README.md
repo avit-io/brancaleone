@@ -186,7 +186,7 @@ base, et risponde con una riga di Lisp, la più grave doglianza innanzi, sanza l
 cavalieri, che restano nell'editto.
 
 ```sh
-nix run github:avit-io/brancaleone#review -- of=https://github.com/avit-io/concione rev=fix/four-bugs base=main
+nix run github:avit-io/brancaleone#verb -- review of=https://github.com/avit-io/concione rev=fix/four-bugs base=main
 ```
 
 ```elisp
