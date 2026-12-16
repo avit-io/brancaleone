@@ -24,10 +24,10 @@
       # The band as an object of concione, built: bin/verb, and what it says of itself.  The
       # flake names no verb: `review' is in verbs/verbs.el, and what Nix says is where the
       # source is, and with what it runs.
-      object = concione.lib.object pkgs {
+      object = concione.lib.object pkgs (band // { programs = [ reviewDiff ]; });
+      band = {
         inherit self;
         script = ./verbs/verbs.el;
-        programs = [ reviewDiff ];
         loadPath = [ bardo.lib.lisp ];
       };
     in
@@ -50,13 +50,20 @@
       };
 
       # The default app is the command: it is not the object, and concione never asks it.
-      apps.${system}.default = {
-        type = "app";
-        program = "${pkgs.brancaleone}/bin/brancaleone";
-        meta.description = "La masnada, come comando";
-      };
+      apps.${system} = {
+        default = {
+          type = "app";
+          program = "${pkgs.brancaleone}/bin/brancaleone";
+          meta.description = "La masnada, come comando";
+        };
+      }
+      # For a gateway of before, that asks an app for each verb; it goes when none is left.
+      // concione.lib.verbs pkgs (band // { names = [ "review" ]; runtimeInputs = [ reviewDiff ]; });
 
       checks.${system} = {
+        # What concione builds of the band is built here too.
+        inherit object;
+
         # No warning is let through, the band without claude, and the command answers.
         test = pkgs.runCommand "brancaleone-test" { nativeBuildInputs = [ pkgs.emacs-nox ]; } ''
           export HOME=$TMPDIR
