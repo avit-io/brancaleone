@@ -19,7 +19,7 @@
 ;; the worst complaint first.  The voice of each knight stays in the edict, for those who read
 ;; it in the terminal.
 ;;
-;; The words have types (`concione-type'), those of the bard (https://github.com/avit-io/bardo):
+;; The words have types (`concione-type'):
 ;; a repository of https or ssh, and refs that do not start as an option; the verb refuses
 ;; anything else before it clones.  The work is done by
 ;; brancaleone-review-diff (verbs/review-diff), which the app finds on its path, with git and
@@ -30,11 +30,14 @@
 (require 'seq)
 (require 'subr-x)
 (require 'concione-verb)
-(require 'bardo)
 
 (defconst brancaleone-verbs-types
-  (list bardo-repository bardo-ref)
-  "The types of the words of the verbs of the band: those of the bard.")
+  '((repository :string (seq (or "https://" "ssh://" (seq "git@" (+ (any "a-zA-Z0-9.-")) ":"))
+                             (+ (any "a-zA-Z0-9._/~:@-"))))
+    (ref :string (seq (any "a-zA-Z0-9_") (* (any "a-zA-Z0-9_./-")))))
+  "The types of the words of the verbs of the band.
+A repository that git clones by https or ssh, never one of this machine; and a
+branch, a tag or a commit, that does not start as an option.")
 
 (defconst brancaleone-verbs-review
   '(:name "review" :interface "1.0" :autonomy read

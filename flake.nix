@@ -4,11 +4,8 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   # The band as an object of concione: lib.object and concione-verb, with Sinopia beneath them.
   inputs.concione.url = "github:avit-io/concione";
-  # The types of their words: the value objects every context says the same way.
-  inputs.bardo.url = "github:avit-io/bardo";
-  inputs.bardo.inputs.sinopia.follows = "concione/sinopia";
 
-  outputs = { self, nixpkgs, concione, bardo }:
+  outputs = { self, nixpkgs, concione }:
     let
       # ponytail: x86_64-linux only, like the other workshops; genAttrs over systems when needed.
       system = "x86_64-linux";
@@ -28,7 +25,6 @@
       band = {
         inherit self;
         script = ./verbs/verbs.el;
-        loadPath = [ bardo.lib.lisp ];
       };
     in
     {
@@ -80,9 +76,9 @@
           { nativeBuildInputs = [ (concione.lib.emacs pkgs) pkgs.git pkgs.bash ]; } ''
           export HOME=$TMPDIR
           cp -r ${self}/. . && chmod -R u+w .
-          emacs --batch -Q -L lisp -L ${bardo.lib.lisp} --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile verbs/verbs.el
+          emacs --batch -Q -L lisp --eval '(setq byte-compile-error-on-warn t)' -f batch-byte-compile verbs/verbs.el
           rm -f verbs/*.elc
-          emacs --batch -Q -L lisp -L ${bardo.lib.lisp} -l test/verbs-test.el -f ert-run-tests-batch-and-exit
+          emacs --batch -Q -L lisp -l test/verbs-test.el -f ert-run-tests-batch-and-exit
           emacs --batch -Q -l concione-verb -f concione-verb-check-batch verbs/verbs.el
           bash test/review-diff-test.sh verbs/review-diff
           touch $out
