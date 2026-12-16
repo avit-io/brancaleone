@@ -21,8 +21,9 @@
         text = builtins.readFile ./verbs/review-diff;
       };
 
-      # The band as an object of concione.  The flake names no verb: `review' is in
-      # verbs/verbs.el, and what Nix says is where the source is, and with what it runs.
+      # The band as an object of concione, built: bin/verb, and what it says of itself.  The
+      # flake names no verb: `review' is in verbs/verbs.el, and what Nix says is where the
+      # source is, and with what it runs.
       object = concione.lib.object pkgs {
         inherit self;
         script = ./verbs/verbs.el;
@@ -42,20 +43,17 @@
       packages.${system} = {
         default = pkgs.brancaleone;
         review-diff = reviewDiff;
-        # What the band says of itself at this commit: its verbs, a line each.
-        verbs = object.verbs;
+        # What concione builds once for a commit, and then speaks to:
+        # `nix run .#object -- review of=URL rev=REV base=BASE`, or from a catalog,
+        # (brancaleone . "github:avit-io/brancaleone").
+        inherit object;
       };
 
-      # `nix run .#verb -- review of=URL rev=REV base=BASE`, or from a catalog,
-      # (brancaleone . "github:avit-io/brancaleone").  The default app is the command: it is not
-      # the object, and concione never asks it.
-      apps.${system} = {
-        verb = object.app;
-        default = {
-          type = "app";
-          program = "${pkgs.brancaleone}/bin/brancaleone";
-          meta.description = "La masnada, come comando";
-        };
+      # The default app is the command: it is not the object, and concione never asks it.
+      apps.${system}.default = {
+        type = "app";
+        program = "${pkgs.brancaleone}/bin/brancaleone";
+        meta.description = "La masnada, come comando";
       };
 
       checks.${system} = {
