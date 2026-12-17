@@ -54,7 +54,10 @@
   (let ((interface (car (read-from-string (car (brancaleone-verbs-test--call "describe"))))))
     (should (equal (plist-get interface :interface) "1.0"))
     (should (eq (plist-get interface :autonomy) 'read))
-    (should (equal (plist-get interface :asks) '((of repository) (rev ref) (base ref))))
+    (should (equal (seq-map (lambda (word) (take 2 word)) (plist-get interface :asks))
+                   '((of repository) (rev ref) (base ref))))
+    ;; The answer is a list: a type here, as string, and the gateway throws the edict away.
+    (should-not (plist-get interface :gives))
     (should (equal (seq-map #'car (plist-get interface :types)) '(repository ref)))))
 
 (ert-deftest brancaleone-verbs-review-asks-only-what-it-may-clone ()
