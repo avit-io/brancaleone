@@ -48,34 +48,28 @@ the worst complaint first.  The diff goes to claude, of whoever runs it: a dry r
            (base ref :doc "what it is judged against, as main")))
   "The interface of the verb review.")
 
-(defun brancaleone-verbs-line (text)
+(defun brancaleone-verbs-short (text)
   "The edict TEXT, as brancaleone --format lisp prints it, the short way.
 What whoever asked needs to go on: the verdict, the summary, the counts and the
 complaints, the worst first, without the voices of the knights, which stay in
 the edict.  It is read, never evaluated."
-  (let* ((edict (car (read-from-string text)))
-         (print-escape-newlines t)
-         (print-length nil)
-         (print-level nil))
+  (let ((edict (car (read-from-string text))))
     (unless (and (plistp edict) (symbolp (plist-get edict :verdetto)) (plist-get edict :verdetto))
       (error "Not an edict: %s" text))
-    (prin1-to-string
-     (list :verdetto (plist-get edict :verdetto)
-           :sintesi (plist-get edict :sintesi)
-           :conti (plist-get edict :conti)
-           :doglianze (seq-map (lambda (complaint)
-                                 (seq-mapcat (lambda (key) (list key (plist-get complaint key)))
-                                             '(:cavaliere :gravezza :dove :difetto :rimedio)))
-                               (plist-get edict :doglianze))))))
+    (list :verdetto (plist-get edict :verdetto)
+          :sintesi (plist-get edict :sintesi)
+          :conti (plist-get edict :conti)
+          :doglianze (seq-map (lambda (complaint)
+                                (seq-mapcat (lambda (key) (list key (plist-get complaint key)))
+                                            '(:cavaliere :gravezza :dove :difetto :rimedio)))
+                              (plist-get edict :doglianze)))))
 
 (defun brancaleone-verbs--review (pairs _input)
-  "The plan of review, with PAIRS: of, rev and base."
-  (concione-ask (list "brancaleone-review-diff"
-                      (alist-get 'of pairs) (alist-get 'rev pairs) (alist-get 'base pairs))
-                (lambda (text)
-                  (pcase (ignore-errors (brancaleone-verbs-line text))
-                    ('nil (concione-fail (format "review: la masnada non ha risposto in Lisp: %s" text)))
-                    (line (concione-give (read line)))))))
+  "The edict on the diff that PAIRS says, of, rev and base, the short way."
+  (let ((text (concione-ask (list "brancaleone-review-diff"
+                                  (alist-get 'of pairs) (alist-get 'rev pairs) (alist-get 'base pairs)))))
+    (or (ignore-errors (brancaleone-verbs-short text))
+        (concione-fail (format "review: la masnada non ha risposto in Lisp: %s" text)))))
 
 (defconst brancaleone-verbs
   `((,brancaleone-verbs-review . brancaleone-verbs--review))
