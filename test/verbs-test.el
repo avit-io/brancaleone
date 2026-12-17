@@ -1,7 +1,7 @@
 ;;; verbs-test.el --- The verb review, without claude and without git  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
-;; The script of the verbs is loaded without running it, and its plan is read in a world where
+;; The script of the verbs is loaded without running it, and it is tried in a world where
 ;; brancaleone-review-diff answers by itself.  It needs concione and Sinopia on the load path:
 ;; nix flake check gives them.
 
